@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0A1F3C">
+<title>Page not found | BME 6th Batch, IU</title>
+<style>
+:root{--bg:#FBF9F5;--card:#fff;--ink:#0A1F3C;--tx:#1B2A3F;--mu:#5B6B80;--bd:#E7E2D9;--ac:#B3202F;--ac2:#0E7C86}
+@media(prefers-color-scheme:dark){:root{--bg:#07121F;--card:#0D1B2E;--ink:#EAF0F8;--tx:#E6ECF5;--mu:#9AA9BF;--bd:rgba(148,163,184,.2);--ac:#FF7D86;--ac2:#4FD1C5}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center}
+.w{width:100%;max-width:640px;padding:9vh 18px 40px;text-align:center}
+svg{width:100%;max-width:420px;height:70px}.n{font-family:Georgia,serif;font-size:clamp(3.4rem,14vw,6rem);color:var(--ac);margin:6px 0 0;line-height:1}h1{font-family:Georgia,serif;font-size:1.5rem;color:var(--ink);margin:6px 0}
+p{color:var(--mu);margin:6px 0 18px}.go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}.go a{padding:11px 18px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}.go a.o{background:transparent;color:var(--ink);border:1px solid var(--bd)}
+input{width:100%;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px;font:inherit}
+#res{text-align:left;margin-top:10px}#res a{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}#res small{color:var(--mu);font-weight:400;white-space:nowrap}
+</style></head><body><div class="w">
+<svg viewBox="0 0 420 70" aria-hidden="true"><path d="M0 40h120l10-22 12 44 14-60 14 52 9-14h90l10-22 12 44 14-60 14 52 9-14h60" fill="none" stroke="#E5484D" stroke-width="2.4"/><path d="M360 40h60" stroke="#E5484D" stroke-width="2.4"/></svg>
+<div class="n">404</div><h1>This page has flatlined</h1><p>The page you are looking for does not exist or has moved. Try one of these.</p>
+<div class="go"><a href="./">Home</a><a class="o" href="courses/">Courses</a><a class="o" href="questions/">Questions</a><a class="o" href="game/">Play a game 🎮</a></div>
+<input id="q" type="search" placeholder="Search courses, lectures, teachers…" autocomplete="off" aria-label="Search"><div id="res"></div></div>
+<script>
+(function(){var $=function(i){return document.getElementById(i)},data=null,B=document.baseURI;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){return data?Promise.resolve():fetch('assets/search.json').then(function(r){return r.json()}).then(function(j){data=j}).catch(function(){data=[]})}
+function find(tk){return data.filter(function(it){return tk.every(function(t){return it.s.indexOf(t)>-1})}).slice(0,6)}
+function show(a,msg){$('res').innerHTML=(msg?'<p style="margin:10px 0 0">'+msg+'</p>':'')+a.map(function(r){return'<a href="'+esc(r.u)+'"><span>'+esc(r.t)+'</span><small>'+esc(r.k)+'</small></a>'}).join('')}
+var seg=decodeURIComponent(location.pathname).toLowerCase().split(/[^a-z0-9]+/).filter(function(x){return x.length>1&&['index','html','bme','courses','questions'].indexOf(x)<0});
+load().then(function(){if(seg.length){var r=find(seg);if(!r.length)r=data.filter(function(it){return seg.some(function(t){return it.s.indexOf(t)>-1})}).slice(0,5);if(r.length)show(r,'Did you mean:')}});
+$('q').oninput=function(){var tk=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);if(!tk.length){$('res').innerHTML='';return}load().then(function(){var r=find(tk);show(r,r.length?'':'No results')})}
+})();
+</script></body></html>

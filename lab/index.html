@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0A1F3C">
+<title>Signal Lab — ECG, Filters, Sampling | BME 6th Batch, IU</title>
+<meta name="description" content="Interactive biomedical signal lab: build an ECG, add mains noise, filter it and watch the spectrum change. Sampling, aliasing, ADC bits and RC filters you can play with. Made by the BME 6th Batch, Islamic University.">
+<link rel="canonical" href="https://bme6iu.github.io/lab/"><meta property="og:title" content="Signal Lab — interactive ECG and filter simulator"><meta property="og:description" content="Play with an ECG, noise, filters, sampling and an RC filter — right in your browser."><meta property="og:image" content="https://bme6iu.github.io/og/home.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500&family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF9F5;--card:#fff;--ink:#0A1F3C;--tx:#1B2A3F;--mu:#5B6B80;--bd:#E7E2D9;--ac:#B3202F;--ac2:#0E7C86;--ok:#0F9D6B;--sh:0 8px 30px rgba(10,31,60,.08);--raw:#9AA6B6;--cv:#FFFFFF}
+[data-theme="dark"]{--bg:#07121F;--card:#0D1B2E;--ink:#EAF0F8;--tx:#E6ECF5;--mu:#9AA9BF;--bd:rgba(148,163,184,.2);--ac:#FF7D86;--ac2:#4FD1C5;--ok:#34D399;--sh:0 8px 30px rgba(0,0,0,.4);--raw:#6B7A90;--cv:#0A1626}
+*{box-sizing:border-box}html{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+header{background:linear-gradient(180deg,#0A1F3C,#0C2748);color:#fff}header .in{max-width:980px;margin:0 auto;padding:16px 18px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.top a{color:#fff;text-decoration:none;font-weight:700}.top a:hover{text-decoration:underline}
+#th{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
+h1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.1;margin:0 0 6px}h1 i{color:#8FE3DA;font-weight:500}header p{margin:0;color:#B9C7DA;max-width:640px}
+main{max-width:980px;margin:0 auto;padding:18px 14px 60px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid var(--bd);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);padding:16px 18px;margin-bottom:14px}
+h2{font-family:'Source Serif 4',Georgia,serif;margin:0 0 4px;font-size:1.2rem;color:var(--ink)}.sub{color:var(--mu);font-size:.88rem;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px}
+.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:.88rem;color:var(--ink)}.ctl label b{color:var(--ac)}
+input[type=range]{width:100%;accent-color:var(--ac2);height:32px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sw label{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--ink)}.sw input{width:18px;height:18px;accent-color:var(--ac2)}
+canvas{display:block;width:100%;background:var(--cv);border:1px solid var(--bd);border-radius:12px;touch-action:pan-y}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--mu);margin:6px 0 2px}.lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}.read div{border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.read b{display:block;font-size:1.25rem;color:var(--ink)}.read span{font-size:.72rem;color:var(--mu)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;border-left:4px solid var(--ac2);background:var(--bg);font-size:.9rem}.msg.bad{border-color:var(--ac)}
+.learn{font-size:.86rem;color:var(--tx)}.learn b{color:var(--ink)}
+input[type=number]{height:38px;width:120px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px;font:inherit}
+.hide{display:none}
+</style></head><body>
+<header><div class="in"><div class="top"><a href="/">← BME6·IU</a><button id="th" aria-label="Toggle theme">☀️</button></div><h1>Signal <i>Lab</i></h1><p>Build an ECG, add noise, filter it, and watch the spectrum. Everything runs in your browser.</p></div></header>
+<main>
+<div class="tabs" role="tablist"><button class="on" data-t="1">🫀 ECG &amp; filters</button><button data-t="2">📡 Sampling &amp; ADC</button><button data-t="3">🔧 RC filter &amp; Ohm</button></div>
+<section id="t1"><div class="card"><h2>ECG signal and noise</h2><div class="sub">Move the sliders: the grey trace is what the electrodes pick up, the teal trace is after your filters.</div>
+<div class="grid"><div class="ctl"><label>Heart rate <b id="v_hr">72 bpm</b></label><input type="range" id="hr" min="40" max="180" value="72"></div><div class="ctl"><label>Mains hum (50 Hz) <b id="v_hum">0.30 mV</b></label><input type="range" id="hum" min="0" max="100" value="30"></div><div class="ctl"><label>Baseline wander (breathing) <b id="v_wan">0.30 mV</b></label><input type="range" id="wan" min="0" max="100" value="30"></div><div class="ctl"><label>Muscle noise (EMG) <b id="v_emg">0.05 mV</b></label><input type="range" id="emg" min="0" max="30" value="5"></div></div>
+<div class="sw"><label><input type="checkbox" id="fhp"> High-pass 0.5 Hz <span style="font-weight:400;color:var(--mu)">(removes wander)</span></label><label><input type="checkbox" id="fnt"> Notch 50 Hz <span style="font-weight:400;color:var(--mu)">(removes hum)</span></label><label><input type="checkbox" id="flp"> Low-pass 40 Hz <span style="font-weight:400;color:var(--mu)">(removes muscle noise)</span></label></div></div>
+<div class="card"><h2>Time domain</h2><div class="lg"><span><i style="background:var(--raw)"></i>Recorded (noisy)</span><span><i style="background:var(--ac2)"></i>After filters</span></div><canvas id="c1" height="230"></canvas>
+<h2 style="margin-top:14px">Frequency spectrum</h2><div class="sub">Where the energy sits. The hum is a sharp spike at 50 Hz, wander lives near 0 Hz.</div><canvas id="c2" height="200"></canvas>
+<div class="read"><div><b id="r_hr">—</b><span>heart rate detected (R-peaks)</span></div><div><b id="r_hum">—</b><span>50 Hz hum level (dB)</span></div><div><b id="r_amp">—</b><span>R-wave height (mV)</span></div></div><div class="msg" id="m1"></div></div></section>
+<section id="t2" class="hide"><div class="card"><h2>Sampling, aliasing and ADC resolution</h2><div class="sub">A computer only sees samples. Sample too slowly and the signal turns into a fake, slower one.</div>
+<div class="grid"><div class="ctl"><label>Signal frequency <b id="v_f">10 Hz</b></label><input type="range" id="sf" min="1" max="60" value="10"></div><div class="ctl"><label>Sampling rate <b id="v_fs">100 Hz</b></label><input type="range" id="sfs" min="10" max="300" value="100"></div><div class="ctl"><label>ADC resolution <b id="v_b">6 bits</b></label><input type="range" id="sb" min="2" max="12" value="6"></div></div></div>
+<div class="card"><div class="lg"><span><i style="background:var(--raw)"></i>Real signal</span><span><i style="background:var(--ac2)"></i>What the ADC stores</span><span><i style="background:var(--ac)"></i>Aliased (apparent) signal</span></div><canvas id="c3" height="240"></canvas><div class="read"><div><b id="a_nyq">—</b><span>Nyquist frequency (fs ÷ 2)</span></div><div><b id="a_lsb">—</b><span>step size (1 LSB, for 2 V range)</span></div><div><b id="a_snr">—</b><span>ideal SNR (6.02 N + 1.76 dB)</span></div></div><div class="msg" id="m3"></div></div></section>
+<section id="t3" class="hide"><div class="card"><h2>RC low-pass filter</h2><div class="sub">The simplest filter: one resistor and one capacitor. It passes slow signals and blocks fast ones.</div>
+<div class="grid"><div class="ctl"><label>Resistor R <b id="v_r">1.0 kΩ</b></label><input type="range" id="rr" min="0" max="1000" value="333"></div><div class="ctl"><label>Capacitor C <b id="v_c">1.0 µF</b></label><input type="range" id="rc" min="0" max="1000" value="500"></div></div>
+<canvas id="c4" height="230" style="margin-top:12px"></canvas><div class="read"><div><b id="q_fc">—</b><span>cut-off fc = 1 ÷ (2π R C)</span></div><div><b id="q_tau">—</b><span>time constant τ = R C</span></div><div><b id="q_ecg">—</b><span>keeps a 40 Hz ECG band?</span></div></div></div>
+<div class="card"><h2>Ohm’s law</h2><div class="sub">V = I × R. Type a voltage and a resistance.</div><div class="grid"><div class="ctl"><label for="ov">Voltage (V)</label><input type="number" id="ov" value="5" step="any" min="0"></div><div class="ctl"><label for="or">Resistance (Ω)</label><input type="number" id="or" value="1000" step="any" min="0.001"></div></div><div class="read"><div><b id="oi">—</b><span>current I</span></div><div><b id="op">—</b><span>power P = V × I</span></div></div></div></section>
+<div class="card learn"><b>What you are seeing.</b> An ECG is a tiny voltage (about 1 mV). Wires act like antennas, so electrodes also pick up 50 Hz mains hum, slow baseline drift from breathing, and muscle noise. Biomedical engineers remove them with filters, then sample the clean signal with an ADC. This lab lets you do each step.</div>
+</main>
+<script data-goatcounter="https://bme6iu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},FS=250,DBG=/[?&]dbg/.test(location.search);
+try{if(localStorage.getItem('bme6_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');$('th').textContent='🌙'}}catch(e){}
+$('th').onclick=function(){var d=document.documentElement,n=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',n);$('th').textContent=n==='dark'?'🌙':'☀️';try{localStorage.setItem('bme6_theme',n)}catch(e){}draw()};
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b)});[1,2,3].forEach(function(i){$('t'+i).classList.toggle('hide',+b.dataset.t!==i)});draw()}});
+/* ---- DSP ---- */
+function bq(type,f0,Q){var w=2*Math.PI*f0/FS,c=Math.cos(w),s=Math.sin(w),a=s/(2*Q),b0,b1,b2;if(type==='lp'){b0=(1-c)/2;b1=1-c;b2=(1-c)/2}else if(type==='hp'){b0=(1+c)/2;b1=-(1+c);b2=(1+c)/2}else{b0=1;b1=-2*c;b2=1}var a0=1+a;return[b0/a0,b1/a0,b2/a0,-2*c/a0,(1-a)/a0]}
+function filt(x,k){var y=new Float64Array(x.length),x1=0,x2=0,y1=0,y2=0,i,v;for(i=0;i<x.length;i++){v=k[0]*x[i]+k[1]*x1+k[2]*x2-k[3]*y1-k[4]*y2;y[i]=v;x2=x1;x1=x[i];y2=y1;y1=v}return y}
+function fft(re,im){var n=re.length,j=0,i,k,t;for(i=1;i<n;i++){var bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(var len=2;len<=n;len<<=1){var ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang),h=len>>1;for(i=0;i<n;i+=len){var cr=1,ci=0;for(k=0;k<h;k++){var ur=re[i+k],ui=im[i+k],xr=re[i+k+h],xi=im[i+k+h],vr=xr*cr-xi*ci,vi=xr*ci+xi*cr;re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+h]=ur-vr;im[i+k+h]=ui-vi;var nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
+function spec(x){var N=1024,re=new Float64Array(N),im=new Float64Array(N),i,m=x.length;var mean=0;for(i=0;i<m;i++)mean+=x[i];mean/=m;for(i=0;i<m;i++)re[i]=(x[i]-mean)*(0.5-0.5*Math.cos(2*Math.PI*i/(m-1)));fft(re,im);var o=new Float64Array(N/2);for(i=0;i<N/2;i++)o[i]=Math.sqrt(re[i]*re[i]+im[i]*im[i])*2/m*2;return o}
+function rng(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+var nz=null;function noise(n){if(!nz||nz.length<n){var r=rng(12345),a=new Float64Array(n);for(var i=0;i<n;i++){var u=r()||1e-9,v=r();a[i]=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}nz=a}return nz}
+function ecg(hr,n){var T=60/hr,f=Math.min(1.1,Math.max(.55,Math.sqrt(T/.83))),W=[[-.16,.025,.12],[-.035,.010,-.15],[0,.012,1],[.035,.012,-.25],[.22,.045,.3]],x=new Float64Array(n),i,k;for(i=0;i<n;i++){var t=i/FS,v=0,kc=Math.round(t/T);for(k=kc-1;k<=kc+1;k++){var tr=t-k*T;for(var w=0;w<5;w++){var d=tr-W[w][0]*f;v+=W[w][2]*Math.exp(-d*d/(2*W[w][1]*W[w][1]))}}x[i]=v}return x}
+var NS=8*FS,SHOW=4*FS,L={};
+function model(){var hr=+$('hr').value,hum=$('hum').value/100,wan=$('wan').value/100,emg=$('emg').value/100,clean=ecg(hr,NS),g=noise(NS),raw=new Float64Array(NS),i;
+ for(i=0;i<NS;i++){var t=i/FS;raw[i]=clean[i]+hum*Math.sin(2*Math.PI*50*t)+wan*Math.sin(2*Math.PI*.3*t+1)+emg*g[i]}
+ var y=raw;if($('fhp').checked)y=filt(y,bq('hp',.5,.7071));if($('fnt').checked)y=filt(y,bq('nt',50,12));if($('flp').checked)y=filt(y,bq('lp',40,.7071));
+ var a=raw.subarray(NS-SHOW),b=y.subarray(NS-SHOW);L={raw:a,out:b,hr:hr,sr:spec(a),sf:spec(b)};
+ /* R-peak detection on the filtered trace */
+ var mx=-1e9,mn=1e9;for(i=0;i<b.length;i++){mx=Math.max(mx,b[i]);mn=Math.min(mn,b[i])}var th=mn+.6*(mx-mn),pk=[],last=-1e9;for(i=1;i<b.length-1;i++)if(b[i]>th&&b[i]>=b[i-1]&&b[i]>b[i+1]&&i-last>.28*FS){pk.push(i);last=i}
+ L.hrd=pk.length>1?60*FS*(pk.length-1)/(pk[pk.length-1]-pk[0]):null;L.amp=mx-mn;return L}
+function fit(c){var w=c.clientWidth||600,h=+c.getAttribute('height'),d=Math.min(window.devicePixelRatio||1,2);if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function axes(x,w,h,pad){x.strokeStyle=css('--bd');x.lineWidth=1;x.fillStyle=css('--mu');x.font='11px sans-serif';x.beginPath();x.rect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b);x.stroke()}
+function line(x,pts,col,lw){x.strokeStyle=col;x.lineWidth=lw||1.6;x.lineJoin='round';x.beginPath();pts.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke()}
+function draw1(){var m=model(),r=fit($('c1')),x=r[0],w=r[1],h=r[2],P={l:38,r:8,t:8,b:22},pw=w-P.l-P.r,ph=h-P.t-P.b,lo=-1.6,hi=1.6;axes(x,w,h,P);
+ function Y(v){return P.t+ph*(1-(v-lo)/(hi-lo))}function X(i){return P.l+pw*i/(SHOW-1)}
+ x.fillStyle=css('--mu');[-1,0,1].forEach(function(v){x.fillText(v+' mV',2,Y(v)+4);x.strokeStyle=css('--bd');x.beginPath();x.moveTo(P.l,Y(v));x.lineTo(w-P.r,Y(v));x.stroke()});for(var s=0;s<=4;s++)x.fillText(s+' s',P.l+pw*s/4-8,h-6);
+ var st=Math.max(1,Math.floor(SHOW/pw)),a=[],b=[];for(var i=0;i<SHOW;i+=st){a.push([X(i),Y(Math.max(lo,Math.min(hi,m.raw[i])))]);b.push([X(i),Y(Math.max(lo,Math.min(hi,m.out[i])))])}line(x,a,css('--raw'),1.2);line(x,b,css('--ac2'),1.9);
+ var r2=fit($('c2')),x2=r2[0],w2=r2[1],h2=r2[2],Q={l:44,r:8,t:8,b:22},pw2=w2-Q.l-Q.r,ph2=h2-Q.t-Q.b,mxr=0,k;axes(x2,w2,h2,Q);for(k=0;k<m.sr.length;k++)mxr=Math.max(mxr,m.sr[k]);var bins=Math.round(100/(FS/1024)),DB=70;
+ function dB(v){return Math.max(-DB,20*Math.log10(v/mxr+1e-9))}function YY(d){return Q.t+ph2*(-d/DB)}function XX(i){return Q.l+pw2*i/bins}
+ x2.fillStyle=css('--mu');[0,-20,-40,-60].forEach(function(d){x2.fillText(d+' dB',2,YY(d)+4);x2.strokeStyle=css('--bd');x2.beginPath();x2.moveTo(Q.l,YY(d));x2.lineTo(w2-Q.r,YY(d));x2.stroke()});[0,20,40,50,60,80,100].forEach(function(f){x2.fillText(f+' Hz',XX(f/(FS/1024))-12,h2-6)});
+ var s1=[],s2=[];for(k=0;k<=bins;k++){s1.push([XX(k),YY(dB(m.sr[k]))]);s2.push([XX(k),YY(dB(m.sf[k]))])}line(x2,s1,css('--raw'),1.2);line(x2,s2,css('--ac2'),1.8);
+ var b50=Math.round(50/(FS/1024)),hb=20*Math.log10(Math.max.apply(null,[m.sf[b50-1],m.sf[b50],m.sf[b50+1]])/mxr+1e-9),hr=20*Math.log10(Math.max.apply(null,[m.sr[b50-1],m.sr[b50],m.sr[b50+1]])/mxr+1e-9);
+ $('r_hr').textContent=m.hrd?Math.round(m.hrd)+' bpm':'—';$('r_hum').textContent=Math.round(hb)+' dB';$('r_amp').textContent=m.amp.toFixed(2);
+ var t=[];if(+$('hum').value>0&&!$('fnt').checked)t.push('The sharp spike at <b>50 Hz</b> is mains hum. Switch on the <b>notch filter</b> to remove it.');if(+$('wan').value>0&&!$('fhp').checked)t.push('The slow drifting baseline is wander from breathing. The <b>0.5 Hz high-pass</b> removes it.');if(+$('emg').value>8&&!$('flp').checked)t.push('The fuzzy, fast jitter is muscle noise. The <b>40 Hz low-pass</b> smooths it.');
+ if(!t.length)t.push(m.hrd&&Math.abs(m.hrd-m.hr)<4?'✅ Clean! The detected heart rate matches the '+m.hr+' bpm you set.':'Tune the filters and sliders to see how each noise source changes the signal and its spectrum.');if(+$('hr').value>150)t.push('At very high rates the T-wave moves close to the next P-wave, so the trace looks crowded.');
+ var el=$('m1');el.className='msg';el.innerHTML=t.join('<br>');if(DBG)window.__lab={hum:hb,humRaw:hr,hr:m.hrd,amp:m.amp}}
+/* ---- tab 2: sampling ---- */
+function draw2(){var f=+$('sf').value,fs=+$('sfs').value,bits=+$('sb').value,r=fit($('c3')),x=r[0],w=r[1],h=r[2],P={l:30,r:8,t:8,b:22},pw=w-P.l-P.r,ph=h-P.t-P.b,T=.25,levels=Math.pow(2,bits),step=2/levels;axes(x,w,h,P);
+ function X(t){return P.l+pw*t/T}function Y(v){return P.t+ph*(1-(v+1)/2)}x.fillStyle=css('--mu');x.font='11px sans-serif';['+1 V','0','-1 V'].forEach(function(s,i){x.fillText(s,2,Y(1-i)+4)});[0,.05,.1,.15,.2,.25].forEach(function(t){x.fillText((t*1000)+' ms',X(t)-12,h-6)});
+ x.strokeStyle=css('--bd');x.beginPath();x.moveTo(P.l,Y(0));x.lineTo(w-P.r,Y(0));x.stroke();var pts=[],t;for(t=0;t<=T;t+=T/600)pts.push([X(t),Y(Math.sin(2*Math.PI*f*t))]);line(x,pts,css('--raw'),1.4);
+ var fa=Math.abs(f-Math.round(f/fs)*fs),al=fs<2*f;if(al){var ap=[];for(t=0;t<=T;t+=T/600)ap.push([X(t),Y(Math.sin(2*Math.PI*fa*t))]);x.setLineDash([6,4]);line(x,ap,css('--ac'),1.8);x.setLineDash([])}
+ var q=[],n=Math.floor(T*fs);for(var i=0;i<=n;i++){t=i/fs;var v=Math.sin(2*Math.PI*f*t);v=Math.max(-1,Math.min(1-step,Math.round((v+1)/step-.5)*step-1+step/2));q.push([X(t),Y(v)])}
+ x.strokeStyle=css('--ac2');x.lineWidth=1.4;x.beginPath();q.forEach(function(p,i){if(i){x.lineTo(p[0],q[i-1][1]);x.lineTo(p[0],p[1])}else x.moveTo(p[0],p[1])});x.stroke();x.fillStyle=css('--ac2');q.forEach(function(p){x.beginPath();x.arc(p[0],p[1],3,0,6.283);x.fill()});
+ $('v_f').textContent=f+' Hz';$('v_fs').textContent=fs+' Hz';$('v_b').textContent=bits+' bits';$('a_nyq').textContent=(fs/2)+' Hz';$('a_lsb').textContent=(step*1000).toFixed(step<.01?2:1)+' mV';$('a_snr').textContent=(6.02*bits+1.76).toFixed(1)+' dB';
+ var m=$('m3');m.className='msg'+(al?' bad':'');m.innerHTML=al?'⚠️ <b>Aliasing!</b> Sampling at '+fs+' Hz is below twice the signal frequency ('+2*f+' Hz). The ADC sees a fake <b>'+fa+' Hz</b> signal (red dashes). Increase the sampling rate above <b>'+2*f+' Hz</b>.':'✅ '+fs+' Hz is above the Nyquist limit ('+2*f+' Hz), so the signal can be rebuilt. With '+bits+' bits each sample is rounded to one of '+levels+' levels — fewer bits give a rougher, more “staircase” signal.';if(DBG)window.__samp={al:al,fa:fa}}
+/* ---- tab 3: RC + Ohm ---- */
+function rv(v){return 100*Math.pow(10,v/1000*4)}function cv(v){return 1e-9*Math.pow(10,v/1000*5)}
+function fmt(v,u){var a=[['G',1e9],['M',1e6],['k',1e3],['',1],['m',1e-3],['µ',1e-6],['n',1e-9],['p',1e-12]];for(var i=0;i<a.length;i++)if(Math.abs(v)>=a[i][1]*0.9999)return(v/a[i][1]).toPrecision(3).replace(/\.?0+$/,'')+' '+a[i][0]+u;return v.toPrecision(3)+' '+u}
+function draw3(){var R=rv(+$('rr').value),C=cv(+$('rc').value),fc=1/(2*Math.PI*R*C),r=fit($('c4')),x=r[0],w=r[1],h=r[2],P={l:46,r:8,t:8,b:24},pw=w-P.l-P.r,ph=h-P.t-P.b,f0=Math.log10(0.1),f1=Math.log10(10000);axes(x,w,h,P);
+ function X(f){return P.l+pw*(Math.log10(f)-f0)/(f1-f0)}function Y(d){return P.t+ph*(-d/60)}x.fillStyle=css('--mu');x.font='11px sans-serif';[0,-20,-40,-60].forEach(function(d){x.fillText(d+' dB',2,Y(d)+4);x.strokeStyle=css('--bd');x.beginPath();x.moveTo(P.l,Y(d));x.lineTo(w-P.r,Y(d));x.stroke()});[.1,1,10,100,1000,10000].forEach(function(f){x.fillText(f>=1000?f/1000+'k':f,X(f)-8,h-8)});x.fillText('Hz',w-24,h-8);
+ var p=[],f;for(f=.1;f<=10000;f*=1.03)p.push([X(f),Y(Math.max(-60,-10*Math.log10(1+Math.pow(f/fc,2))))]);line(x,p,css('--ac2'),2);
+ if(fc>=.1&&fc<=10000){x.setLineDash([4,4]);x.strokeStyle=css('--ac');x.beginPath();x.moveTo(X(fc),P.t);x.lineTo(X(fc),h-P.b);x.stroke();x.setLineDash([]);x.fillStyle=css('--ac');x.beginPath();x.arc(X(fc),Y(-3.01),5,0,6.283);x.fill()}
+ $('v_r').textContent=fmt(R,'Ω');$('v_c').textContent=fmt(C,'F');$('q_fc').textContent=fmt(fc,'Hz');$('q_tau').textContent=fmt(R*C,'s');$('q_ecg').textContent=fc>=100?'Yes':fc>=40?'Borderline':'No — too slow';if(DBG)window.__rc={R:R,C:C,fc:fc}}
+function ohm(){var v=parseFloat($('ov').value),r=parseFloat($('or').value);if(!(r>0)||isNaN(v)){$('oi').textContent='—';$('op').textContent='—';return}var i=v/r;$('oi').textContent=fmt(i,'A');$('op').textContent=fmt(v*i,'W')}
+function draw(){var on=function(n){return!$('t'+n).classList.contains('hide')};if(on(1))draw1();if(on(2))draw2();if(on(3)){draw3();ohm()}}
+['hr','hum','wan','emg'].forEach(function(id){$(id).oninput=function(){$('v_hr').textContent=$('hr').value+' bpm';$('v_hum').textContent=($('hum').value/100).toFixed(2)+' mV';$('v_wan').textContent=($('wan').value/100).toFixed(2)+' mV';$('v_emg').textContent=($('emg').value/100).toFixed(2)+' mV';draw()}});
+['fhp','fnt','flp'].forEach(function(id){$(id).onchange=draw});['sf','sfs','sb','rr','rc','ov','or'].forEach(function(id){$(id).oninput=draw});
+window.addEventListener('resize',draw);draw();
+})();
+</script></body></html>

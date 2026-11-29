@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0A1F3C">
+<title>My Library | BME 6th Batch, IU</title><meta name="description" content="Your reading progress, saved lectures and offline files for the BME 6th Batch website. Stored only on this device.">
+<meta name="robots" content="noindex"><link rel="canonical" href="https://bme6iu.github.io/library/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500&family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF9F5;--card:#fff;--ink:#0A1F3C;--tx:#1B2A3F;--mu:#5B6B80;--bd:#E7E2D9;--ac:#B3202F;--ac2:#0E7C86;--ok:#0F9D6B;--sh:0 8px 30px rgba(10,31,60,.08)}
+[data-theme="dark"]{--bg:#07121F;--card:#0D1B2E;--ink:#EAF0F8;--tx:#E6ECF5;--mu:#9AA9BF;--bd:rgba(148,163,184,.2);--ac:#FF7D86;--ac2:#4FD1C5;--ok:#34D399;--sh:0 8px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+header{background:linear-gradient(180deg,#0A1F3C,#0C2748);color:#fff}header .in{max-width:900px;margin:0 auto;padding:16px 18px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.top a{color:#fff;text-decoration:none;font-weight:700}.top a:hover{text-decoration:underline}
+#th{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
+h1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.1;margin:0 0 6px}h1 i{color:#8FE3DA;font-weight:500}
+header p{margin:0;color:#B9C7DA}main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);margin-bottom:14px;padding:16px 18px}
+h2{font-family:'Source Serif 4',Georgia,serif;margin:0 0 10px;font-size:1.25rem;color:var(--ink)}
+.it{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}.it:first-of-type{border-top:0}
+.it .t{min-width:0}.it b{color:var(--ink)}.it small{display:block;color:var(--mu)}.it a.go{color:var(--ac2);font-weight:700;text-decoration:none;white-space:nowrap}
+button.b{border:1px solid var(--bd);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}button.d{color:#D6334A}
+.pr{padding:10px 0;border-top:1px solid var(--bd)}.pr:first-of-type{border-top:0}.pr .l{display:flex;justify-content:space-between;gap:8px}.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ok))}
+.empty{color:var(--mu);padding:6px 0}.note{font-size:.82rem;color:var(--mu)}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.big div{flex:1 1 130px;border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}.big b{display:block;font-size:1.5rem;color:var(--ac)}.big span{font-size:.74rem;color:var(--mu)}
+</style></head><body>
+<header><div class="in"><div class="top"><a href="/">← BME6·IU</a><button id="th" aria-label="Toggle theme">☀️</button></div><h1>My <i>Library</i></h1><p>Your reading progress and saved lectures. Stored only on this device — never sent anywhere.</p></div></header>
+<main>
+<div class="big" id="sum"></div>
+<div class="card"><h2>▶ Continue reading</h2><div id="cont"></div></div>
+<div class="card"><h2>⭐ Saved</h2><div id="saved"></div></div>
+<div class="card"><h2>📈 Progress by course</h2><div class="note" style="margin-bottom:6px">A lecture counts as read once you have opened it on this device.</div><div id="prog"></div><button class="b" id="more" style="margin-top:10px;display:none">Show courses I have not started</button></div>
+<div class="card"><h2>💾 Offline files</h2><div id="off"></div><div class="note" style="margin-top:6px">Open any lecture and tap 💾 in the reader to keep it for offline reading.</div></div>
+<div class="card"><h2>Manage</h2><button class="b d" id="clr">Clear my library data</button><div class="note" style="margin-top:6px">This removes your reading history, saved list and offline files from this device only.</div></div>
+</main>
+<script data-goatcounter="https://bme6iu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/assets/lib.js?v=84b2b443"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},B='/';
+try{if(localStorage.getItem('bme6_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');$('th').textContent='🌙'}}catch(e){}
+$('th').onclick=function(){var d=document.documentElement,n=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',n);$('th').textContent=n==='dark'?'🌙':'☀️';try{localStorage.setItem('bme6_theme',n)}catch(e){}};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ago(t){var s=(Date.now()-t)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'}
+function url(e){return B+'read/?u='+encodeURIComponent(e.u||'')+'&t='+encodeURIComponent(e.t||'')}
+function page(e){try{var p=+localStorage.getItem('bmeRd:'+e.u);return p>1?' · page '+p:''}catch(x){return''}}
+function sub(e){return(e.c?esc(e.c)+(e.ct?' · '+esc(e.ct):''):'')+(e.t&&e.c?'':'')}
+function list(el,arr,act,empty){el.innerHTML=arr.length?arr.map(function(e){return'<div class="it"><div class="t"><b>'+esc(e.t||'Document')+'</b><small>'+sub(e)+(e.tm?' · '+ago(e.tm):'')+page(e)+'</small></div><div><a class="go" href="'+esc(url(e))+'">Open</a>'+(act?' <button class="b d" data-a="'+act+'" data-i="'+esc(e.id)+'">✕</button>':'')+'</div></div>'}).join(''):'<div class="empty">'+empty+'</div>'}
+var D={};
+function draw(){var o=BL.get(),rd=o.read||{},sv=o.saved||{},of=o.off||{};
+ var recent=Object.keys(rd).map(function(k){var e=rd[k];return Object.assign({id:k,tm:e.ts},e)}).filter(function(e){return e.u}).sort(function(a,b){return b.tm-a.tm});
+ var lecIds=Object.keys(D).filter(function(k){return D[k].k==='lecture'}),readLec=lecIds.filter(function(k){return rd[k]}).length;
+ $('sum').innerHTML='<div><b>'+Object.keys(rd).length+'</b><span>documents opened</span></div><div><b>'+readLec+'/'+(lecIds.length||'—')+'</b><span>lectures read</span></div><div><b>'+Object.keys(sv).length+'</b><span>saved</span></div><div><b>'+Object.keys(of).length+'</b><span>offline</span></div>';
+ list($('cont'),recent.slice(0,6),'','Nothing yet. Open a lecture and it will appear here.');
+ list($('saved'),Object.keys(sv).map(function(k){return Object.assign({id:k},sv[k])}).sort(function(a,b){return b.ts-a.ts}),'unsave','No saved lectures. Tap ☆ in the reader to save one.');
+ var cs={};lecIds.forEach(function(k){var e=D[k],c=cs[e.c]=cs[e.c]||{c:e.c,ct:e.ct,sh:e.sh,n:0,r:0};c.n++;if(rd[k])c.r++});
+ var arr=Object.keys(cs).map(function(k){return cs[k]}).sort(function(a,b){return b.r/b.n-a.r/a.n||(a.c<b.c?-1:1)}),started=arr.filter(function(c){return c.r}),rest=arr.filter(function(c){return!c.r});
+ function pr(c){return'<div class="pr"><div class="l"><span><b>'+esc(c.c)+'</b> · '+esc(c.ct)+' <span class="note">('+esc(c.sh)+')</span></span><b>'+c.r+'/'+c.n+'</b></div><div class="bar"><i style="width:'+(c.n?c.r/c.n*100:0)+'%"></i></div></div>'}
+ $('prog').innerHTML=started.length?started.map(pr).join(''):'<div class="empty">'+(arr.length?'You have not started any course yet.':'Course list is loading…')+'</div>';
+ if(window.__showAll)$('prog').innerHTML+=rest.map(pr).join('');$('more').style.display=(!window.__showAll&&rest.length)?'inline-block':'none';
+ var offs=Object.keys(of).map(function(k){return Object.assign({id:k},of[k])});
+ $('off').innerHTML=offs.length?offs.map(function(e){return'<div class="it"><div class="t"><b>'+esc(e.t||'Document')+'</b><small>'+(Math.round((e.size||0)/104857.6)/10)+' MB'+(e.c?' · '+esc(e.c):'')+'</small></div><div><a class="go" href="'+esc(url(e))+'">Open</a> <button class="b d" data-a="off" data-i="'+esc(e.id)+'">✕</button></div></div>'}).join(''):'<div class="empty">No offline files yet.</div>';
+ Array.prototype.forEach.call(document.querySelectorAll('[data-a]'),function(b){b.onclick=async function(){var id=b.dataset.i;if(b.dataset.a==='unsave'){var oo=BL.get();if(oo.saved)delete oo.saved[id];BL.set(oo)}else{try{var c=await caches.open('bme-offline');await c.delete(location.origin+'/_offline/'+encodeURIComponent(id))}catch(e){}BL.setOff(id,null)}draw()}})}
+$('more').onclick=function(){window.__showAll=true;draw()};
+$('clr').onclick=async function(){if(!confirm('Remove your reading history, saved list and offline files from this device?'))return;BL.clear();try{await caches.delete('bme-offline')}catch(e){}try{Object.keys(localStorage).filter(function(k){return k.indexOf('bmeRd:')===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}draw()};
+draw();fetch(B+'assets/docs.json').then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){});
+})();
+</script></body></html>
