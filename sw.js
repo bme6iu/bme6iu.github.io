@@ -1,5 +1,5 @@
 /* BME 6 IU site service worker — keeps visited pages and files available offline */
-const V='bme6-097c943f',B='/';
+const V='bme6-acd4a2be',B='/';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll([B,B+'404.html'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.indexOf('bme6-')===0&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

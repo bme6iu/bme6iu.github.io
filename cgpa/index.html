@@ -45,6 +45,7 @@ button.b:disabled{opacity:.5;cursor:not-allowed}
 dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);width:min(94vw,520px);max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}dialog.wide{width:min(96vw,900px)}dialog::backdrop{background:rgba(5,12,24,.65);backdrop-filter:blur(3px)}dialog h3{margin:0 0 4px;font-family:'Source Serif 4',Georgia,serif;font-size:1.2rem;color:var(--ink)}
 .fld{margin-top:10px}.fld label{display:block;font-weight:700;font-size:.8rem;color:var(--ink);margin-bottom:3px}.fld input,.fld select{width:100%;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit}.fld input:focus,.fld select:focus{outline:3px solid color-mix(in srgb,var(--ac2) 35%,transparent);border-color:var(--ac2)}.fld2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.err{display:block;color:var(--no);font-size:.76rem;min-height:1em;margin-top:2px}
 .msfig{margin:0 0 12px}.msfig img{width:100%;height:auto;border:1px solid var(--bd);border-radius:8px;background:#fff}.msfig figcaption{display:flex;gap:10px;align-items:center;margin-top:4px;font-size:.82rem;color:var(--mu)}a.b.sm{padding:5px 12px;min-height:0;text-decoration:none;font-size:.78rem;border-radius:8px;display:inline-block}a.b.o{border:1px solid var(--bd);color:var(--ink)}
+tr.hl td{background:color-mix(in srgb,var(--ac2) 18%,transparent);animation:hlf 3s ease-out forwards}@keyframes hlf{to{background:transparent}}
 footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--mu);font-size:.8rem}
 </style></head><body>
 <header><div class="in"><div class="top"><a href="/">← BME6·IU</a><button id="th" aria-label="Toggle theme">☀️</button></div><h1>CGPA <i>Calculator</i></h1><p>Department of Biomedical Engineering, Islamic University. All 8 semesters, 160 credits, every course.</p><div class="priv">🔒 Nothing you enter is saved or sent anywhere</div></div></header>
@@ -72,6 +73,7 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--mu);font-si
 <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="b o" type="button" id="infoCancel">Cancel</button><button class="b" type="button" id="infoGo">Create marksheet</button></div></dialog>
 <dialog id="msDlg" class="wide"><h3>Your marksheet is ready</h3><p class="note">The PDF is downloading. If nothing was saved, tap <b>Download PDF</b>. This marksheet is <b>unofficial</b> and has no official validity.</p>
 <div class="row" style="margin:6px 0 10px"><button class="b" type="button" id="msPdf">⬇ Download PDF</button><button class="b o" type="button" id="msShare" hidden>Share / Save</button><button class="b o" type="button" id="msClose">Close</button></div><div id="msList"></div></dialog>
+<script>window.BME_EXTRA=[];</script>
 <script data-goatcounter="https://bme6iu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 (function(){
@@ -95,6 +97,8 @@ var S=[
 ['41','4th Year · 1st Semester',1100,23,[['BME-4101','Healthcare and Clinical Engineering',100,3,3],['BME-4102','Healthcare and Clinical Engineering Laboratory',100,3,1.5],['BME-4103','Biomechanics',100,3,3],['BME-4104','Biomechanics Laboratory',100,3,1.5],['BME-4105','Neural Engineering',100,3,3],['BME-4106','Neural Engineering Laboratory',100,3,1.5],['BME-4107','Bio-Informatics',100,3,3],['BME-4108','Bio-Informatics Laboratory',100,3,1],['BME-4109','Pharmaceutical Technology',100,3,2.5],['HUM-4111','Professional Ethics',100,3,2],['BME-4112','Fieldwork',100,3,1]],''],
 ['42','4th Year · 2nd Semester',900,21.5,[['BME-4201','Nuclear Medicine',100,3,3],['BME-4202','Nuclear Medicine Laboratory',100,3,1.5],['BME-4203','Biomedical Microsystems',100,3,3],['BME-4204','Biomedical Microsystems Laboratory',100,3,1.5],['BME-4205','Biological Modeling and Simulation',100,3,3],['BME-4206','Biological Modeling and Simulation Laboratory',100,3,1.5],['BME-4207','Hospital Management System',100,3,3],['BME-4210','Project',100,null,4],['BME-4212','Viva-Voce',100,null,1]],'']
 ];
+(window.BME_EXTRA||[]).forEach(function(x){var sm=S.filter(function(s){return s[0]===x.s})[0];if(!sm)return;var ex=sm[4].filter(function(c){return c[0]===x.c})[0];if(ex){if(x.cr>0)ex[4]=x.cr;if(x.mk>0)ex[2]=x.mk}else if(x.cr>0)sm[4].push([x.c,x.t,x.mk||100,null,x.cr])});
+S.forEach(function(sm){sm[3]=Math.round(sm[4].reduce(function(a,c){return a+(c[4]||0)},0)*100)/100});
 var YR=[['1st Year',['11','12']],['2nd Year',['21','22']],['3rd Year',['31','32']],['4th Year',['41','42']]],RV='sem';
 var TOTAL=160,mode='grade',mkStyle='split',G={},MT={},MI={},MTo={},R={},cap='',calced=false;
 function gp(l){for(var i=0;i<SC.length;i++)if(SC[i][0]===l)return SC[i][1];return null}
@@ -282,6 +286,8 @@ $('msClose').onclick=function(){msClose($('msDlg'));msUrls.forEach(function(u){U
 $('msgo').onclick=function(){show(true);var m=$('mscard');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})};
 
 drawSems(false);live();
+function hashFocus(){var m=(location.hash||'').match(/^#c-(.+)$/);if(!m)return;var code=decodeURIComponent(m[1]),sid=null;S.forEach(function(sm){sm[4].forEach(function(c){if(c[0]===code)sid=sm[0]})});if(!sid)return;var d=document.querySelector('details.sem[data-s="'+sid+'"]');if(d)d.open=true;var el=document.querySelector('[data-c="'+code+'"]'),tr=el?el.closest('tr'):null;if(tr){tr.classList.add('hl');setTimeout(function(){tr.scrollIntoView({block:'center',behavior:'smooth'})},150)}}
+hashFocus();
 if(/[?&]dbg/.test(location.search))window.__c={S:S,compute:compute};
 })();
-</script><script src="/assets/bday.js?v=097c943f" defer></script></body></html>
+</script><script src="/assets/bday.js?v=acd4a2be" defer></script></body></html>
