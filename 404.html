@@ -25,4 +25,4 @@ var seg=decodeURIComponent(location.pathname).toLowerCase().split(/[^a-z0-9]+/).
 load().then(function(){if(seg.length){var r=find(seg);if(!r.length)r=data.filter(function(it){return seg.some(function(t){return it.s.indexOf(t)>-1})}).slice(0,5);if(r.length)show(r,'Did you mean:')}});
 $('q').oninput=function(){var tk=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);if(!tk.length){$('res').innerHTML='';return}load().then(function(){var r=find(tk);show(r,r.length?'':'No results')})}
 })();
-</script><script src="/assets/bday.js?v=acd4a2be" defer></script></body></html>
+</script><script src="/assets/bday.js?v=664ece83" defer></script></body></html>
