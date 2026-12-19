@@ -1872,4 +1872,14 @@ html{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}
 .gallery-item .gallery-caption{position:static!important;opacity:1!important;transform:none!important;background:none!important;color:var(--text)!important;text-align:center;padding:10px 12px 13px;font-size:.84rem;font-weight:600;line-height:1.4}.gallery-item .gallery-caption:empty{display:none}
 @media(max-width:560px){.gallery-grid-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gallery-item .gallery-caption{font-size:.74rem;padding:8px 8px 10px}}
 @media(prefers-reduced-motion:reduce){.gallery-item{transition:none}}
+
+.fx-game{display:flex!important;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch;margin:18px 0 8px!important;text-align:center}
+.fx-game .fx-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-height:48px;padding:12px 22px;border-radius:14px;font-size:.9rem;font-weight:600;line-height:1.3;text-align:center;text-decoration:none;color:#fff!important;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);transition:transform .15s,background .2s,border-color .2s,box-shadow .2s}
+.fx-game .fx-btn .fx-ic{font-size:1.15rem;line-height:1;flex:none}
+.fx-game .fx-btn-main{background:linear-gradient(135deg,rgba(63,208,201,.24),rgba(229,72,77,.24));border-color:rgba(143,227,218,.55);box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.fx-game .fx-btn:hover{transform:translateY(-2px);border-color:#8FE3DA;background-color:rgba(255,255,255,.14)}
+.fx-game .fx-btn:focus-visible{outline:3px solid #8FE3DA;outline-offset:2px}
+.fx-game .fx-btn[hidden]{display:none!important}
+@media(max-width:640px){.fx-game{flex-direction:column;align-items:center;gap:10px}.fx-game .fx-btn{width:100%;max-width:360px;padding:12px 16px;font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){.fx-game .fx-btn{transition:none}.fx-game .fx-btn:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.page:not(#page-home) .card:hover::after{animation:none}@view-transition{navigation:none}}
