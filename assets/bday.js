@@ -55,3 +55,28 @@ window.BMEBday={init:init,preview:preview,today:dhaka,who:who};
 })();
 
 ;(function(){function go(){try{BMEBday.init(window.BME_BDAY)}catch(e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+/* Facebook / Instagram / Messenger built-in browser: suggest Chrome (Android) or Safari (iPhone) */
+(function(){
+var ua=navigator.userAgent||'';
+if(!/FBAN|FBAV|FB_IAB|FBIOS|FBSS|Instagram|Messenger/i.test(ua))return;
+var KEY='bme_iab';try{if(sessionStorage.getItem(KEY)==='1')return}catch(e){}
+var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua),br=ios?'Safari':'Chrome',shown=false;
+function target(){var u=location.href;if(ios)return'x-safari-'+u;if(and){var l=document.createElement('a');l.href=u;return'intent://'+l.host+l.pathname+l.search+l.hash+'#Intent;scheme='+l.protocol.replace(':','')+';package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'}return u}
+var CSS=".iab{position:fixed;inset:0;z-index:99996;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,9,18,.62);backdrop-filter:blur(3px);font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;animation:iabF .2s ease both}@keyframes iabF{from{opacity:0}to{opacity:1}}@keyframes iabU{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}"+
+".iab-c{width:100%;max-width:440px;background:#fff;color:#1B2A3F;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.35);animation:iabU .3s cubic-bezier(.2,.9,.3,1) both}@media(min-width:560px){.iab{align-items:center}.iab-c{border-radius:22px}}"+
+".iab-c h3{margin:0 0 6px;font:600 1.18rem/1.25 'Source Serif 4',Georgia,serif;color:#0A1F3C}.iab-c p{margin:0 0 14px;color:#5B6B80;font-size:.9rem;line-height:1.5}.iab-ic{font-size:2rem;margin-bottom:4px}"+
+".iab-b{display:flex;flex-direction:column;gap:10px}.iab-b button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 18px;border-radius:14px;font:700 .95rem 'DM Sans',sans-serif;cursor:pointer;border:1px solid #D8D2C6;background:#fff;color:#0A1F3C;width:100%}.iab-b button.p{background:linear-gradient(135deg,#0E7C86,#B3202F);border-color:transparent;color:#fff}.iab-b button:active{transform:scale(.98)}"+
+".iab-x{display:block;margin:12px auto 0;background:none;border:0;color:#5B6B80;font:600 .84rem 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer}.iab-h{margin-top:12px;padding:10px 12px;border-radius:12px;background:#FFF6E0;color:#6B4E00;font-size:.82rem;line-height:1.45}";
+var ov,hint;
+function copy(btn){var u=location.href,ok=function(){btn.textContent='✓ Link copied';setTimeout(function(){btn.textContent='📋 Copy link'},2200)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){fb()})}else fb();
+ function fb(){var t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){btn.textContent='Press and hold the address bar to copy'}t.remove()}}
+function open(){try{sessionStorage.setItem(KEY,'1')}catch(e){}hint.hidden=true;var t=target();location.href=t;setTimeout(function(){if(document.visibilityState==='visible'){hint.hidden=false}},1700)}
+function close(){try{sessionStorage.setItem(KEY,'1')}catch(e){}if(ov)ov.remove()}
+function show(){if(shown)return;shown=true;var s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);ov=document.createElement('div');ov.className='iab';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Open in '+br);
+ ov.innerHTML='<div class="iab-c"><div class="iab-ic">🌐</div><h3>Open in '+br+' for a better experience</h3><p>You are viewing this site inside Facebook’s built-in browser. For the best experience — the PDF reader, downloads and your saved progress — please open it in '+br+'.</p><div class="iab-b"><button type="button" class="p iab-o">'+(ios?'🧭':'🌍')+' Open in '+br+'</button><button type="button" class="iab-cp">📋 Copy link</button></div><div class="iab-h" hidden>Nothing happened? '+(ios?'Tap the <b>⋯</b> button at the bottom-right and choose <b>Open in Safari</b>.':'Tap the <b>⋮</b> button at the top-right and choose <b>Open in Chrome</b> (or <b>Open in browser</b>).')+' Or copy the link and paste it in '+br+'.</div><button type="button" class="iab-x">Continue here</button></div>';
+ document.body.appendChild(ov);hint=ov.querySelector('.iab-h');ov.querySelector('.iab-o').onclick=open;var cb=ov.querySelector('.iab-cp');cb.onclick=function(){copy(cb)};ov.querySelector('.iab-x').onclick=close;ov.addEventListener('click',function(e){if(e.target===ov)close()})}
+window.BMEInApp={target:target,show:show,browser:br};
+function go(){setTimeout(show,500)}
+if(document.readyState==='complete')go();else window.addEventListener('load',go);
+})();
