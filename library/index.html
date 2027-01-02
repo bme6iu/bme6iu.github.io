@@ -21,7 +21,7 @@ button.b{border:1px solid var(--bd);background:transparent;color:var(--ink);bord
 .pr{padding:10px 0;border-top:1px solid var(--bd)}.pr:first-of-type{border-top:0}.pr .l{display:flex;justify-content:space-between;gap:8px}.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ok))}
 .empty{color:var(--mu);padding:6px 0}.note{font-size:.82rem;color:var(--mu)}
 .big{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.big div{flex:1 1 130px;border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}.big b{display:block;font-size:1.5rem;color:var(--ac)}.big span{font-size:.74rem;color:var(--mu)}
-</style><link rel="icon" type="image/png" href="../assets/icons/icon-192.png?v=730afe83"><link rel="apple-touch-icon" href="../assets/icons/icon-192.png?v=730afe83"></head><body>
+</style></head><body>
 <header><div class="in"><div class="top"><a href="/">← BME6·IU</a><button id="th" aria-label="Toggle theme">☀️</button></div><h1>My <i>Library</i></h1><p>Your reading progress and saved lectures. Stored only on this device — never sent anywhere.</p></div></header>
 <main>
 <div class="big" id="sum"></div>
@@ -32,7 +32,7 @@ button.b{border:1px solid var(--bd);background:transparent;color:var(--ink);bord
 <div class="card"><h2>Manage</h2><button class="b d" id="clr">Clear my library data</button><div class="note" style="margin-top:6px">This removes your reading history, saved list and offline files from this device only.</div></div>
 </main>
 <script data-goatcounter="https://bme6iu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="/assets/lib.js?v=730afe83"></script>
+<script src="/assets/lib.js?v=4d93ba03"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},B='/';
@@ -63,4 +63,4 @@ $('more').onclick=function(){window.__showAll=true;draw()};
 $('clr').onclick=async function(){if(!confirm('Remove your reading history, saved list and offline files from this device?'))return;BL.clear();try{await caches.delete('bme-offline')}catch(e){}try{Object.keys(localStorage).filter(function(k){return k.indexOf('bmeRd:')===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}draw()};
 draw();fetch(B+'assets/docs.json').then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){});
 })();
-</script><script src="/assets/bday.js?v=730afe83" defer></script></body></html>
+</script><script src="/assets/bday.js?v=4d93ba03" defer></script></body></html>
