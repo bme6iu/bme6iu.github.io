@@ -28,7 +28,7 @@ canvas{display:block;width:100%;background:var(--cv);border:1px solid var(--bd);
 .learn{font-size:.86rem;color:var(--tx)}.learn b{color:var(--ink)}
 input[type=number]{height:38px;width:120px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px;font:inherit}
 .hide{display:none}
-</style></head><body>
+</style><link rel="icon" type="image/png" href="../assets/icons/icon-192.png?v=127af30b"><link rel="apple-touch-icon" href="../assets/icons/icon-192.png?v=127af30b"></head><body>
 <header><div class="in"><div class="top"><a href="/">← BME6·IU</a><button id="th" aria-label="Toggle theme">☀️</button></div><h1>Signal <i>Lab</i></h1><p>Build an ECG, add noise, filter it, and watch the spectrum. Everything runs in your browser.</p></div></header>
 <main>
 <div class="tabs" role="tablist"><button class="on" data-t="1">🫀 ECG &amp; filters</button><button data-t="2">📡 Sampling &amp; ADC</button><button data-t="3">🔧 RC filter &amp; Ohm</button></div>
@@ -111,4 +111,4 @@ function draw(){var on=function(n){return!$('t'+n).classList.contains('hide')};i
 ['fhp','fnt','flp'].forEach(function(id){$(id).onchange=draw});['sf','sfs','sb','rr','rc','ov','or'].forEach(function(id){$(id).oninput=draw});
 window.addEventListener('resize',draw);draw();
 })();
-</script><script src="/assets/bday.js?v=4d93ba03" defer></script></body></html>
+</script><script src="/assets/bday.js?v=127af30b" defer></script></body></html>

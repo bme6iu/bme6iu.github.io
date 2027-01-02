@@ -10,7 +10,7 @@ svg{width:100%;max-width:420px;height:70px}.n{font-family:Georgia,serif;font-siz
 p{color:var(--mu);margin:6px 0 18px}.go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}.go a{padding:11px 18px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}.go a.o{background:transparent;color:var(--ink);border:1px solid var(--bd)}
 input{width:100%;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px;font:inherit}
 #res{text-align:left;margin-top:10px}#res a{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}#res small{color:var(--mu);font-weight:400;white-space:nowrap}
-</style></head><body><div class="w">
+</style><link rel="icon" type="image/png" href="/assets/icons/icon-192.png?v=127af30b"><link rel="apple-touch-icon" href="/assets/icons/icon-192.png?v=127af30b"></head><body><div class="w">
 <svg viewBox="0 0 420 70" aria-hidden="true"><path d="M0 40h120l10-22 12 44 14-60 14 52 9-14h90l10-22 12 44 14-60 14 52 9-14h60" fill="none" stroke="#E5484D" stroke-width="2.4"/><path d="M360 40h60" stroke="#E5484D" stroke-width="2.4"/></svg>
 <div class="n">404</div><h1>This page has flatlined</h1><p>The page you are looking for does not exist or has moved. Try one of these.</p>
 <div class="go"><a href="./">Home</a><a class="o" href="courses/">Courses</a><a class="o" href="questions/">Questions</a><a class="o" href="game/">Play a game 🎮</a></div>
@@ -25,4 +25,4 @@ var seg=decodeURIComponent(location.pathname).toLowerCase().split(/[^a-z0-9]+/).
 load().then(function(){if(seg.length){var r=find(seg);if(!r.length)r=data.filter(function(it){return seg.some(function(t){return it.s.indexOf(t)>-1})}).slice(0,5);if(r.length)show(r,'Did you mean:')}});
 $('q').oninput=function(){var tk=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);if(!tk.length){$('res').innerHTML='';return}load().then(function(){var r=find(tk);show(r,r.length?'':'No results')})}
 })();
-</script><script src="/assets/bday.js?v=4d93ba03" defer></script></body></html>
+</script><script src="/assets/bday.js?v=127af30b" defer></script></body></html>
